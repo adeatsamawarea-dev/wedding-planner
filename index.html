@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perencana & Kalkulator Pernikahan</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ivory: {
+                            50: '#FDFCF9',
+                            100: '#FAF7F0',
+                            200: '#F2ECE1',
+                            300: '#E5DCCB',
+                        },
+                        sage: {
+                            50: '#F3F6F4',
+                            100: '#E4EBE6',
+                            200: '#C9D7CE',
+                            500: '#5C7C66',
+                            600: '#496552',
+                            700: '#3B5242',
+                            800: '#2E4034',
+                        },
+                        gold: {
+                            400: '#D4B26F',
+                            500: '#C59B4E',
+                            600: '#A67F38',
+                        },
+                        terra: {
+                            100: '#F9EAE6',
+                            500: '#C86D51',
+                            600: '#B0573C',
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF7F0;
+            color: #2E4034;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F2ECE1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C9D7CE;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #5C7C66;
+        }
+        .tab-btn.active {
+            background-color: #496552;
+            color: #FDFCF9;
+            box-shadow: 0 4px 12px rgba(73, 101, 82, 0.25);
+        }
+        .card-shadow {
+            box-shadow: 0 4px 20px rgba(46, 64, 52, 0.05);
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Checkbox custom */
+        .custom-checkbox:checked {
+            background-color: #5C7C66;
+            border-color: #5C7C66;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 bg-sage-800 text-ivory-50 px-5 py-3 rounded-xl shadow-xl flex items-center gap-3 border border-gold-400/30">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-gold-400"></i>
+        <span id="toast-message" class="text-sm font-medium">Data berhasil disimpan</span>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-sage-800/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-ivory-50 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-ivory-200 fade-in">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-full bg-terra-100 text-terra-600 flex items-center justify-center">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h3 id="confirm-title" class="font-serif text-xl font-bold text-sage-800">Konfirmasi</h3>
+            </div>
+            <p id="confirm-desc" class="text-sm text-sage-700 mb-6">Apakah Anda yakin ingin melakukan tindakan ini?</p>
+            <div class="flex justify-end gap-3">
+                <button id="confirm-cancel" class="px-4 py-2 rounded-xl border border-ivory-300 text-sage-700 hover:bg-ivory-200 text-sm font-medium transition">Batal</button>
+                <button id="confirm-ok" class="px-4 py-2 rounded-xl bg-terra-500 hover:bg-terra-600 text-white text-sm font-medium transition shadow-sm">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header & Couple Banner -->
+    <header class="bg-ivory-50 border-b border-ivory-200 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-sage-600 text-ivory-50 flex items-center justify-center shadow-md border border-gold-400/40">
+                        <i class="fa-solid fa-rings-wedding text-lg text-gold-400"></i>
+                        <i class="fa-solid fa-heart text-lg text-gold-400"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h1 class="font-serif text-xl sm:text-2xl font-bold text-sage-800 leading-tight">Perencana Pernikahan</h1>
+                            <span id="sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-gold-400/20 text-gold-600 border border-gold-400/30">
+                                <span id="sync-dot" class="w-2 h-2 rounded-full bg-gold-500 animate-pulse"></span>
+                                <span id="sync-text">Menghubungkan...</span>
+                            </span>
+                        </div>
+                        <p id="header-subtitle" class="text-xs sm:text-sm text-sage-600 font-medium">Raka &amp; Dinda &bull; Menuju Hari Bahagia</p>
+                    </div>
+                </div>
+
+                <!-- Global Action Buttons -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="openSettingsModal()" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-ivory-100 hover:bg-ivory-200 text-sage-700 border border-ivory-300 text-xs sm:text-sm font-medium transition">
+                        <i class="fa-solid fa-sliders text-gold-600"></i>
+                        <span>Atur Acara</span>
+                    </button>
+                    <button onclick="exportAllCSV()" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-sage-50 hover:bg-sage-100 text-sage-700 border border-sage-200 text-xs sm:text-sm font-medium transition">
+                        <i class="fa-solid fa-file-csv text-sage-600"></i>
+                        <span>Ekspor CSV</span>
+                    </button>
+                    <button onclick="confirmResetData()" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-terra-100 hover:bg-terra-500 hover:text-white text-terra-600 border border-terra-500/20 text-xs sm:text-sm font-medium transition">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span class="hidden sm:inline">Reset Data Contoh</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="flex overflow-x-auto gap-2 mt-4 pb-1 no-scrollbar" aria-label="Tabs">
+                <button data-tab="dashboard" class="tab-btn active whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-sage-700 hover:bg-ivory-200">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Ringkasan</span>
+                </button>
+                <button data-tab="guests" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-sage-700 hover:bg-ivory-200">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Daftar Tamu</span>
+                </button>
+                <button data-tab="expenses" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-sage-700 hover:bg-ivory-200">
+                    <i class="fa-solid fa-wallet"></i>
+                    <span>Pengeluaran</span>
+                </button>
+                <button data-tab="income" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-sage-700 hover:bg-ivory-200">
+                    <i class="fa-solid fa-piggy-bank"></i>
+                    <span>Pemasukan &amp; Dana</span>
+                </button>
+                <button data-tab="checklist" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-sage-700 hover:bg-ivory-200">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>Checklist Persiapan</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ================= TAB 1: DASHBOARD ================= -->
+        <section id="tab-dashboard" class="tab-content space-y-6 fade-in">
+            <!-- Hero Countdown Card -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sage-700 via-sage-600 to-sage-800 text-ivory-50 p-6 sm:p-8 shadow-lg">
+                <div class="absolute -right-10 -top-10 w-52 h-52 rounded-full bg-gold-400/10 blur-2xl"></div>
+                <div class="absolute -left-10 -bottom-10 w-52 h-52 rounded-full bg-ivory-50/10 blur-2xl"></div>
+                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                    <div>
+                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-400 text-xs font-semibold mb-3">
+                            <i class="fa-regular fa-calendar-heart"></i>
+                            <span id="dash-wedding-date-text">Sabtu, 24 Juli 2027</span>
+                        </span>
+                        <h2 id="dash-couple-names" class="font-serif text-3xl sm:text-4xl font-bold tracking-wide text-ivory-50">Raka &amp; Dinda</h2>
+                        <p class="text-sage-100 text-sm mt-2 max-w-lg">
+                            Pantau seluruh anggaran, daftar tamu, dan progres persiapan hari bahagia Anda secara terpusat dan terorganisir.
+                        </p>
+                    </div>
+                    <!-- Countdown Blocks -->
+                    <div class="grid grid-cols-4 gap-2 sm:gap-4 text-center">
+                        <div class="bg-ivory-50/10 backdrop-blur-sm border border-ivory-50/20 rounded-2xl p-3 sm:p-4 min-w-[68px] sm:min-w-[84px]">
+                            <div id="cd-days" class="font-serif text-2xl sm:text-3xl font-bold text-gold-400">0</div>
+                            <div class="text-[11px] sm:text-xs text-sage-100 uppercase tracking-wider mt-1">Hari</div>
+                        </div>
+                        <div class="bg-ivory-50/10 backdrop-blur-sm border border-ivory-50/20 rounded-2xl p-3 sm:p-4 min-w-[68px] sm:min-w-[84px]">
+                            <div id="cd-hours" class="font-serif text-2xl sm:text-3xl font-bold text-ivory-50">0</div>
+                            <div class="text-[11px] sm:text-xs text-sage-100 uppercase tracking-wider mt-1">Jam</div>
+                        </div>
+                        <div class="bg-ivory-50/10 backdrop-blur-sm border border-ivory-50/20 rounded-2xl p-3 sm:p-4 min-w-[68px] sm:min-w-[84px]">
+                            <div id="cd-minutes" class="font-serif text-2xl sm:text-3xl font-bold text-ivory-50">0</div>
+                            <div class="text-[11px] sm:text-xs text-sage-100 uppercase tracking-wider mt-1">Menit</div>
+                        </div>
+                        <div class="bg-ivory-50/10 backdrop-blur-sm border border-ivory-50/20 rounded-2xl p-3 sm:p-4 min-w-[68px] sm:min-w-[84px]">
+                            <div id="cd-seconds" class="font-serif text-2xl sm:text-3xl font-bold text-ivory-50">0</div>
+                            <div class="text-[11px] sm:text-xs text-sage-100 uppercase tracking-wider mt-1">Detik</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 KPI Stat Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                <!-- Total Pemasukan -->
+                <div class="bg-ivory-50 rounded-2xl p-5 border border-ivory-200 card-shadow">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-sage-600">Total Pemasukan</span>
+                        <div class="w-9 h-9 rounded-xl bg-sage-100 text-sage-600 flex items-center justify-center">
+                            <i class="fa-solid fa-sack-dollar"></i>
+                        </div>
+                    </div>
+                    <div id="kpi-income" class="font-serif text-2xl font-bold text-sage-800">Rp 0</div>
+                    <p id="kpi-income-count" class="text-xs text-sage-500 mt-2">Dari 0 sumber dana</p>
+                </div>
+
+                <!-- Total Pengeluaran -->
+                <div class="bg-ivory-50 rounded-2xl p-5 border border-ivory-200 card-shadow">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-sage-600">Total Pengeluaran</span>
+                        <div class="w-9 h-9 rounded-xl bg-terra-100 text-terra-600 flex items-center justify-center">
+                            <i class="fa-solid fa-receipt"></i>
+                        </div>
+                    </div>
+                    <div id="kpi-expense-actual" class="font-serif text-2xl font-bold text-sage-800">Rp 0</div>
+                    <p class="text-xs text-sage-500 mt-2">Estimasi: <span id="kpi-expense-est" class="font-semibold text-sage-700">Rp 0</span></p>
+                </div>
+
+                <!-- Sisa Saldo -->
+                <div class="bg-ivory-50 rounded-2xl p-5 border border-ivory-200 card-shadow">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-sage-600">Sisa Saldo</span>
+                        <div id="kpi-balance-icon-wrap" class="w-9 h-9 rounded-xl bg-gold-400/20 text-gold-600 flex items-center justify-center">
+                            <i class="fa-solid fa-scale-balanced"></i>
+                        </div>
+                    </div>
+                    <div id="kpi-balance" class="font-serif text-2xl font-bold text-sage-800">Rp 0</div>
+                    <p id="kpi-balance-status" class="text-xs font-semibold text-sage-600 mt-2">Status: Seimbang</p>
+                </div>
+
+                <!-- Total Tamu Undangan -->
+                <div class="bg-ivory-50 rounded-2xl p-5 border border-ivory-200 card-shadow">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-sage-600">Total Tamu Undangan</span>
+                        <div class="w-9 h-9 rounded-xl bg-ivory-200 text-sage-700 flex items-center justify-center">
+                            <i class="fa-solid fa-user-group"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                        <span id="kpi-guests-pax" class="font-serif text-2xl font-bold text-sage-800">0 Pax</span>
+                    </div>
+                    <p class="text-xs text-sage-500 mt-2"><span id="kpi-guests-count" class="font-semibold text-sage-700">0</span> undangan &bull; <span id="kpi-guests-rsvp" class="font-semibold text-sage-600">0 hadir</span></p>
+                </div>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Donut Chart -->
+                <div class="bg-ivory-50 rounded-2xl p-6 border border-ivory-200 card-shadow lg:col-span-1 flex flex-col">
+                    <h3 class="font-serif text-lg font-bold text-sage-800 mb-1">Proporsi Pengeluaran</h3>
+                    <p class="text-xs text-sage-500 mb-4">Berdasarkan realisasi per kategori</p>
+                    <div class="relative flex-1 min-h-[260px] flex items-center justify-center">
+                        <canvas id="chart-expense-donut"></canvas>
+                    </div>
+                </div>
+
+                <!-- Bar Chart -->
+                <div class="bg-ivory-50 rounded-2xl p-6 border border-ivory-200 card-shadow lg:col-span-2 flex flex-col">
+                    <h3 class="font-serif text-lg font-bold text-sage-800 mb-1">Anggaran vs Realisasi &amp; Arus Kas</h3>
+                    <p class="text-xs text-sage-500 mb-4">Perbandingan dana masuk, estimasi anggaran, aktual, dan yang sudah dibayar</p>
+                    <div class="relative flex-1 min-h-[260px]">
+                        <canvas id="chart-budget-bar"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: GUEST LIST ================= -->
+        <section id="tab-guests" class="tab-content hidden space-y-6 fade-in">
+            <!-- Summary Strip -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-ivory-50 rounded-2xl p-4 border border-ivory-200 card-shadow">
+                    <div class="text-xs text-sage-500 font-medium">Total Undangan</div>
+                    <div id="guest-sum-invitations" class="font-serif text-2xl font-bold text-sage-800 mt-1">0</div>
+                </div>
+                <div class="bg-ivory-50 rounded-2xl p-4 border border-ivory-200 card-shadow">
+                    <div class="text-xs text-sage-500 font-medium">Total Pax (Estimasi Katering)</div>
+                    <div id="guest-sum-pax" class="font-serif text-2xl font-bold text-gold-600 mt-1">0 Pax</div>
+                </div>
+                <div class="bg-ivory-50 rounded-2xl p-4 border border-ivory-200 card-shadow">
+                    <div class="text-xs text-sage-500 font-medium">Konfirmasi Hadir (Pax)</div>
+                    <div id="guest-sum-confirmed" class="font-serif text-2xl font-bold text-sage-600 mt-1">0 Pax</div>
+                </div>
+                <div class="bg-ivory-50 rounded-2xl p-4 border border-ivory-200 card-shadow">
+                    <div class="text-xs text-sage-500 font-medium">Undangan Terkirim</div>
+                    <div id="guest-sum-sent" class="font-serif text-2xl font-bold text-sage-800 mt-1">0 / 0</div>
+                </div>
+            </div>
+
+            <!-- Add/Edit Guest Form -->
+            <div class="bg-ivory-50 rounded-2xl p-5 sm:p-6 border border-ivory-200 card-shadow">
+                <h3 id="guest-form-title" class="font-serif text-lg font-bold text-sage-800 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-user-plus text-sage-600"></i>
+                    <span>Tambah Tamu Undangan</span>
+                </h3>
+                <form id="guest-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <input type="hidden" id="guest-id">
+                    <div>
+                        <label class="block text-xs font-semibold text-sage-700 mb-1">Nama Tamu *</label>
+                        <input type="text" id="guest-name" required placeholder="Contoh: Budi Santoso &amp; Keluarga" class="w-full px-3 py-2 rounded-xl border border-ivory-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-sage-700 mb-1">Kategori</label>
+                        <select id="guest-category" class="w-full px-3 py-2 rounded-xl border border-ivory-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                            <option value="Keluarga">Keluarga</option>
+                            <option value="Teman">Teman</option>
+                            <option value="Rekan Kerja">Rekan Kerja</option>
+                            <option value="VIP">VIP</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-sage-700 mb-1">Pihak</label>
+                        <select id="guest-side" class="w-full px-3 py-2 rounded-xl border border-ivory-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                            <option value="Mempelai Pria">Mempelai Pria</option>
+                            <option value="Mempelai Wanita">Mempelai Wanita</option>
+                            <option value="Bersama">Bersama</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-sage-700 mb-1">Jumlah Orang (Pax) *</label>
+                        <input type="number" id="guest-pax" min="1" value="2" required class="w-full px-3 py-2 rounded-xl border border-ivory-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-sage-700 mb-1">Status RSVP</label>
+                        <select id="guest-rsvp" class="w-full px-3 py-2 rounded-xl border border-ivory-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                            <option value="Menunggu">Menunggu</option>
+                            <option value="Hadir">Hadir</option>
+                            <option value="Tidak Hadir">Tidak Hadir</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-sage-700 mb-1">Status Undangan</label>
+                        <select id="guest-invitation" class="w-full px-3 py-2 rounded-xl border border-ivory-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                            <option value="Belum Dikirim">Belum Dikirim</option>
+                            <option value="Terkirim">Terkirim</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2 lg:col-span-2">
+                        <label class="block text-xs font-semibold text-sage-700 mb-1">Catatan</label>
+                        <input type="text" id="guest-notes" placeholder="Alergi makanan, alamat, no. meja, dll." class="w-full px-3 py-2 rounded-xl border border-ivory-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                    </div>
+                    <div class="sm:col-span-2 lg:col-span-4 flex justify-end gap-2 mt-1">
+                        <button type="button" id="guest-cancel-btn" onclick="resetGuestForm()" class="hidden px-4 py-2 rounded-xl border border-ivory-300 text-sage-700 hover:bg-ivory-200 text-sm font-medium transition">Batal Edit</button>
+                        <button type="submit" id="guest-submit-btn" class="px-5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-ivory-50 text-sm font-semibold transition shadow-sm flex items-center gap-2">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Simpan Tamu</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Filter & Search Bar + Table -->
+            <div class="bg-ivory-50 rounded-2xl border border-ivory-200 card-shadow overflow-hidden">
+                <div class="p-4 border-b border-ivory-200 flex flex-col lg:flex-row gap-3 lg:items-center lg:justify-between">
+                    <div class="relative flex-1 max-w-md">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-sage-500 text-sm"></i>
+                        <input type="text" id="guest-search" oninput="renderGuests()" placeholder="Cari nama tamu atau catatan..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-ivory-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <select id="guest-filter-category" onchange="renderGuests()" class="px-3 py-2 rounded-xl border border-ivory-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                            <option value="Semua">Semua Kategori</option>
+                            <option value="Keluarga">Keluarga</option>
+                            <option value="Teman">Teman</option>
+                            <option value="Rekan Kerja">Rekan Kerja</option>
+                            <option value="VIP">VIP</option>
+                        </select>
+                        <select id="guest-filter-side" onchange="renderGuests()" class="px-3 py-2 rounded-xl border border-ivory-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                            <option value="Semua">Semua Pihak</option>
+                            <option value="Mempelai Pria">Mempelai Pria</option>
+                            <option value="Mempelai Wanita">Mempelai Wanita</option>
+                            <option value="Bersama">Bersama</option>
+                        </select>
+                        <select id="guest-filter-rsvp" onchange="renderGuests()" class="px-3 py-2 rounded-xl border border-ivory-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                            <option value="Semua">Semua RSVP</option>
+                            <option value="Menunggu">Menunggu</option>
+                            <option value="Hadir">Hadir</option>
+                            <option value="Tidak Hadir">Tidak Hadir</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-ivory-100 text-sage-700 text-xs uppercase tracking-wider">
+                            <tr>
+                                <th class="px-4 py-3 font-semibold">Nama Tamu</th>
+                                <th class="px-4 py-3 font-semibold">Kategori</th>
+                                <th class="px-4 py-3 font-semibold">Pihak</th>
+                                <th class="px-4 py-3 font-semibold text-center">Pax</th>
+                                <th class="px-4 py-3 font-semibold">RSVP</th>
+                                <th class="px-4 py-3 font-semibold">Undangan</th>
+                                <th class="px-4 py-3 font-semibold">Catatan</th>
+                                <th class="px-4 py-3 font-semibold text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="guest-table-body" class="divide-y divide-ivory-200">
+                            <!-- Filled by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 3: EXPENSES ================= -->
+        <section id="tab-expenses" class="tab-content hidden space-y-6 fade-in">
+            <!-- Summary Strip -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-ivory-50 rounded-2xl p-4 border border-ivory-200 card-shadow">
+                    <div class="text-xs text-sage-500 font-medium">Total Estimasi</div>
+                    <div id="exp-sum-est" class="font-serif text-xl sm:text-2xl font-bold text-sage-800 mt-1">Rp 0</div>
+                </div>
+                <div class="bg-ivory-50 rounded-2xl p-4 border border-ivory-200 card-shadow">
+                    <div class="text-xs text-sage-500 font-medium">Total Realisasi (Aktual)</div>
+                    <div id="exp-sum-actual" class="font-serif text-xl sm:text-2xl font-bold text-terra-600 mt-1">Rp 0</div>
+                </div>
+                <div class="bg-ivory-50 rounded-2xl p-4 border border-ivory-200 card-shadow">
+                    <div class="text-xs text-sage-500 font-medium">Sudah Dibayar (DP/Lunas)</div>
+                    <div id="exp-sum-paid" class="font-serif text-xl sm:text-2xl font-bold text-sage-600 mt-1">Rp 0</div>
+                </div>
+                <div class="bg-ivory-50 rounded-2xl p-4 border border-ivory-200 card-shadow">
+                    <div class="text-xs text-sage-500 font-medium">Sisa Tagihan</div>
+                    <div id="exp-sum-remaining" class="font-serif text-xl sm:text-2xl font-bold text-gold-600 mt-1">Rp 0</div>
+                </div>
+            </div>
+
+            <!-- Add/Edit Expense Form -->
+            <div class="bg-ivory-50 rounded-2xl p-5 sm:p-6 border border-ivory-200 card-shadow">
+                <h3 id="expense-form-title" class="font-serif text-lg font-bold text-sage-800 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-file-invoice-dollar text-terra-500"></i>
+                    <span>Tambah Item Pengeluaran</span>
+                </h3>
+                <form id="expense-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <input type="hidden" id="expense-id">
+                    <div>
+                        <label class="block text-xs font-semibold text-sage-700 mb-1">Nama Item / Vendor *</label>
+                        <input type="text" id="expense-name" required placeholder="Contoh: Sewa Gedung &amp; Sound System" class="w-full px-3 py-2 rounded-xl border border-ivory-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-sage-700 mb-1">Kategori</label>
+                        <select id="expense-category" class="w-full px-3 py-2 rounded-xl border border-ivory-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                            <option value="Venue/Gedung">Venue/Gedung</option>
+                            <option value="Katering">Katering</option>
+                            <option value="Dekorasi">Dekorasi</option>
+                            <option value="Busana & MUA">Busana &amp; MUA</option>
+                            <option value="Dokumentasi">Dokumentasi</option>
+                            <option value="Undangan & Souvenir">Undangan &amp; Souvenir</option>
+                            <option value="Hiburan/MC">Hiburan/MC</option>
+                            <option value="KUA/Penghulu">KUA/Penghulu</option>
+                            <option value="Lain-lain">Lain-lain</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-sage-700 mb-1">Status Pembayaran</label>
+                        <select id="expense-status" class="w-full px-3 py-2 rounded-xl border border-ivory-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                            <option value="Belum Bayar">Belum Bayar</option>
+                            <option value="DP">DP</option>
+                            <option value="Lunas">Lunas</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-sage-700 mb-1">Estimasi Biaya (Rp) *</label>
+                        <input type="text" id="expense-est" required placeholder="Rp 0" class="rupiah-input w-full px-3 py-2 rounded-xl border border-ivory-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-sage-700 mb-1">Realisasi / Aktual (Rp) *</label>
+                        <input type="text" id="expense-actual" required placeholder="Rp 0" class="rupiah-input w-full px-3 py-2 rounded-xl border border-ivory-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-sage-700 mb-1">Jumlah Dibayar (DP/Lunas)</label>
+                        <input type="text" id="expense-paid" placeholder="Rp 0" class="rupiah-input w-full px-3 py-2 rounded-xl border border-ivory-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                    </div>
+                    <div class="sm:col-span-2 lg:col-span-3 flex justify-end gap-2 mt-1">
+                        <button type="button" id="expense-cancel-btn" onclick="resetExpenseForm()" class="hidden px-4 py-2 rounded-xl border border-ivory-300 text-sage-700 hover:bg-ivory-200 text-sm font-medium transition">Batal Edit</button>
+                        <button type="submit" id="expense-submit-btn" class="px-5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-ivory-50 text-sm font-semibold transition shadow-sm flex items-center gap-2">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Simpan Pengeluaran</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Expenses Table -->
+            <div class="bg-ivory-50 rounded-2xl border border-ivory-200 card-shadow overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-ivory-100 text-sage-700 text-xs uppercase tracking-wider">
+                            <tr>
+                                <th class="px-4 py-3 font-semibold">Nama Item</th>
+                                <th class="px-4 py-3 font-semibold">Kategori</th>
+                                <th class="px-4 py-3 font-semibold text-right">Estimasi</th>
+                                <th class="px-4 py-3 font-semibold text-right">Realisasi</th>
+                                <th class="px-4 py-3 font-semibold text-right">Dibayar</th>
+                                <th class="px-4 py-3 font-semibold text-right">Sisa Tagihan</th>
+                                <th class="px-4 py-3 font-semibold text-center">Status</th>
+                                <th class="px-4 py-3 font-semibold text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="expense-table-body" class="divide-y divide-ivory-200">
+                            <!-- Filled by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 4: INCOME & SAVINGS ================= -->
+        <section id="tab-income" class="tab-content hidden space-y-6 fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Income Form -->
+                <div class="lg:col-span-2 bg-ivory-50 rounded-2xl p-5 sm:p-6 border border-ivory-200 card-shadow">
+                    <h3 id="income-form-title" class="font-serif text-lg font-bold text-sage-800 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-plus text-sage-600"></i>
+                        <span>Tambah Sumber Pemasukan / Dana</span>
+                    </h3>
+                    <form id="income-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <input type="hidden" id="income-id">
+                        <div>
+                            <label class="block text-xs font-semibold text-sage-700 mb-1">Sumber Pemasukan</label>
+                            <select id="income-source" class="w-full px-3 py-2 rounded-xl border border-ivory-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                                <option value="Tabungan Mempelai">Tabungan Mempelai</option>
+                                <option value="Bantuan Orang Tua">Bantuan Orang Tua</option>
+                                <option value="Bonus/THR">Bonus/THR</option>
+                                <option value="Lainnya">Lainnya</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-sage-700 mb-1">Jumlah (Rp) *</label>
+                            <input type="text" id="income-amount" required placeholder="Rp 0" class="rupiah-input w-full px-3 py-2 rounded-xl border border-ivory-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-sage-700 mb-1">Tanggal *</label>
+                            <input type="date" id="income-date" required class="w-full px-3 py-2 rounded-xl border border-ivory-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-sage-700 mb-1">Catatan</label>
+                            <input type="text" id="income-notes" placeholder="Contoh: Tabungan bersama Bank Mandiri" class="w-full px-3 py-2 rounded-xl border border-ivory-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                        </div>
+                        <div class="sm:col-span-2 flex justify-end gap-2 mt-1">
+                            <button type="button" id="income-cancel-btn" onclick="resetIncomeForm()" class="hidden px-4 py-2 rounded-xl border border-ivory-300 text-sage-700 hover:bg-ivory-200 text-sm font-medium transition">Batal Edit</button>
+                            <button type="submit" id="income-submit-btn" class="px-5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-ivory-50 text-sm font-semibold transition shadow-sm flex items-center gap-2">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>Simpan Dana</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Angpao Estimator Calculator -->
+                <div class="bg-gradient-to-br from-ivory-50 to-sage-50 rounded-2xl p-5 sm:p-6 border border-sage-200 card-shadow flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 mb-2">
+                            <div class="w-8 h-8 rounded-lg bg-gold-400/20 text-gold-600 flex items-center justify-center">
+                                <i class="fa-solid fa-envelope-open-text"></i>
+                            </div>
+                            <h3 class="font-serif text-lg font-bold text-sage-800">Kalkulator Estimasi Angpao</h3>
+                        </div>
+                        <p class="text-xs text-sage-600 mb-4">Hitung perkiraan pemasukan amplop berdasarkan jumlah undangan yang hadir.</p>
+
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-sage-700 mb-1">Jumlah Undangan Hadir</label>
+                                <input type="number" id="angpao-guests" oninput="calcAngpao()" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-sage-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                                <button type="button" onclick="syncAngpaoGuests()" class="text-[11px] text-sage-600 hover:text-sage-800 underline mt-1">
+                                    Gunakan data tamu hadir dari Daftar Tamu
+                                </button>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-sage-700 mb-1">Rata-rata Amplop / Undangan (Rp)</label>
+                                <input type="text" id="angpao-avg" oninput="calcAngpao()" value="Rp 150.000" class="rupiah-input w-full px-3 py-2 rounded-xl border border-sage-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 pt-4 border-t border-sage-200">
+                        <div class="text-xs text-sage-600 font-medium">Estimasi Total Angpao</div>
+                        <div id="angpao-total" class="font-serif text-2xl font-bold text-gold-600 mt-0.5">Rp 0</div>
+                        <p class="text-[11px] text-sage-500 mt-1">*Hanya simulasi, tidak otomatis masuk ke saldo kas.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Income Table -->
+            <div class="bg-ivory-50 rounded-2xl border border-ivory-200 card-shadow overflow-hidden">
+                <div class="p-4 border-b border-ivory-200 flex items-center justify-between">
+                    <h4 class="font-serif font-bold text-sage-800">Rincian Sumber Dana</h4>
+                    <span id="income-table-total" class="text-sm font-bold text-sage-700 bg-sage-100 px-3 py-1 rounded-full">Total: Rp 0</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-ivory-100 text-sage-700 text-xs uppercase tracking-wider">
+                            <tr>
+                                <th class="px-4 py-3 font-semibold">Sumber Pemasukan</th>
+                                <th class="px-4 py-3 font-semibold">Tanggal</th>
+                                <th class="px-4 py-3 font-semibold">Catatan</th>
+                                <th class="px-4 py-3 font-semibold text-right">Jumlah</th>
+                                <th class="px-4 py-3 font-semibold text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="income-table-body" class="divide-y divide-ivory-200">
+                            <!-- Filled by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 5: CHECKLIST ================= -->
+        <section id="tab-checklist" class="tab-content hidden space-y-6 fade-in">
+            <!-- Progress Card -->
+            <div class="bg-ivory-50 rounded-2xl p-6 border border-ivory-200 card-shadow">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h3 class="font-serif text-xl font-bold text-sage-800">Progres Persiapan Pernikahan</h3>
+                        <p id="checklist-summary" class="text-xs text-sage-600 mt-0.5">0 dari 0 tugas selesai</p>
+                    </div>
+                    <span id="checklist-percent" class="font-serif text-3xl font-bold text-sage-600">0%</span>
+                </div>
+                <div class="w-full h-3.5 bg-ivory-200 rounded-full overflow-hidden">
+                    <div id="checklist-progress-bar" class="h-full bg-gradient-to-r from-sage-500 to-gold-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Add Task Form -->
+            <div class="bg-ivory-50 rounded-2xl p-5 border border-ivory-200 card-shadow">
+                <form id="checklist-form" class="flex flex-col sm:flex-row gap-3">
+                    <select id="task-phase" class="px-3 py-2.5 rounded-xl border border-ivory-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage-500 sm:w-44">
+                        <option value="H-6 Bulan">H-6 Bulan</option>
+                        <option value="H-3 Bulan">H-3 Bulan</option>
+                        <option value="H-1 Bulan">H-1 Bulan</option>
+                        <option value="H-1 Minggu">H-1 Minggu</option>
+                        <option value="Hari-H">Hari-H</option>
+                    </select>
+                    <input type="text" id="task-title" required placeholder="Tambah tugas persiapan baru..." class="flex-1 px-4 py-2.5 rounded-xl border border-ivory-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-ivory-50 text-sm font-semibold transition shadow-sm flex items-center justify-center gap-2 whitespace-nowrap">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Tambah Tugas</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Checklist Container Grouped by Phase -->
+            <div id="checklist-container" class="space-y-4">
+                <!-- Filled by JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Settings Modal (Couple Name & Wedding Date) -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-sage-800/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-ivory-50 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-ivory-200 fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-serif text-xl font-bold text-sage-800">Pengaturan Acara</h3>
+                <button onclick="closeSettingsModal()" class="text-sage-500 hover:text-sage-800">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="settings-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-sage-700 mb-1">Nama Pasangan</label>
+                    <input type="text" id="setting-couple" required placeholder="Contoh: Raka &amp; Dinda" class="w-full px-3 py-2 rounded-xl border border-ivory-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-sage-700 mb-1">Tanggal Pernikahan</label>
+                    <input type="date" id="setting-date" required class="w-full px-3 py-2 rounded-xl border border-ivory-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-sage-700 mb-1">Target Anggaran Total (Rp)</label>
+                    <input type="text" id="setting-budget" placeholder="Rp 150.000.000" class="rupiah-input w-full px-3 py-2 rounded-xl border border-ivory-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl border border-ivory-300 text-sage-700 hover:bg-ivory-200 text-sm font-medium">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-ivory-50 text-sm font-semibold">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="bg-ivory-50 border-t border-ivory-200 py-5 mt-10">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-sage-500">
+            Perencana &amp; Kalkulator Pernikahan &bull; Tersinkronisasi real-time dengan <strong>Firebase Firestore</strong> (<code class="bg-ivory-200 px-1.5 py-0.5 rounded text-sage-700">perkawinan-4f704</code>) &amp; cache lokal.
+        </div>
+    </footer>
+
+    <!-- Firebase Compat SDK (v10.12.2) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <!-- Application Logic -->
+    <script>
+        const STORAGE_KEY = 'wedding_planner_id_v1';
+
+        // Konfigurasi Firebase Anda
+        const firebaseConfig = {
+            apiKey: "AIzaSyBe2fdSWewwTAp_noefdUZi8ooMAtyvwrQ",
+            authDomain: "perkawinan-4f704.firebaseapp.com",
+            projectId: "perkawinan-4f704",
+            storageBucket: "perkawinan-4f704.firebasestorage.app",
+            messagingSenderId: "467253058485",
+            appId: "1:467253058485:web:d89261149b78b73b3a97fc",
+            measurementId: "G-6L4XQGRKBQ"
+        };
+
+        // Inisialisasi Firebase & Firestore
+        let db = null;
+        let weddingDocRef = null;
+        let isUpdatingFromRemote = false;
+
+        try {
+            firebase.initializeApp(firebaseConfig);
+            db = firebase.firestore();
+            weddingDocRef = db.collection("wedding_data").doc("main_plan");
+        } catch (err) {
+            console.error("Gagal inisialisasi Firebase:", err);
+        }
+
+        function setSyncStatus(state, text) {
+            const badge = document.getElementById('sync-badge');
+            const dot = document.getElementById('sync-dot');
+            const label = document.getElementById('sync-text');
+            if (!badge || !dot || !label) return;
+
+            label.textContent = text;
+            if (state === 'online') {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sage-100 text-sage-700 border border-sage-200';
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+            } else if (state === 'saving') {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-gold-400/20 text-gold-600 border border-gold-400/30';
+                dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
+            } else {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-terra-100 text-terra-600 border border-terra-500/20';
+                dot.className = 'w-2 h-2 rounded-full bg-red-500';
+            }
+        }
+
+        // Default realistic sample data
+        const getDefaultData = () => {
+            const futureDate = new Date();
+            futureDate.setDate(futureDate.getDate() + 180);
+            const dateStr = futureDate.toISOString().split('T')[0];
+
+            return {
+                settings: {
+                    coupleName: 'Raka & Dinda',
+                    weddingDate: dateStr,
+                    targetBudget: 150000000
+                },
+                guests: [
+                    { id: 'g1', name: 'Keluarga Besar Bpk. Hendra', category: 'VIP', side: 'Mempelai Pria', pax: 4, rsvp: 'Hadir', invitation: 'Terkirim', notes: 'Meja VIP 1' },
+                    { id: 'g2', name: 'Keluarga Besar Bpk. Suryo', category: 'Keluarga', side: 'Mempelai Wanita', pax: 5, rsvp: 'Hadir', invitation: 'Terkirim', notes: 'Dari Surabaya' },
+                    { id: 'g3', name: 'Budi Santoso & Istri', category: 'Rekan Kerja', side: 'Mempelai Pria', pax: 2, rsvp: 'Hadir', invitation: 'Terkirim', notes: 'Tim IT Kantor' },
+                    { id: 'g4', name: 'Siti Rahmawati', category: 'Teman', side: 'Mempelai Wanita', pax: 1, rsvp: 'Menunggu', invitation: 'Terkirim', notes: 'Teman kuliah' },
+                    { id: 'g5', name: 'Dimas Pratama & Partner', category: 'Teman', side: 'Bersama', pax: 2, rsvp: 'Tidak Hadir', invitation: 'Terkirim', notes: 'Luar kota' },
+                    { id: 'g6', name: 'Ibu Hj. Aminah', category: 'Keluarga', side: 'Mempelai Wanita', pax: 3, rsvp: 'Menunggu', invitation: 'Belum Dikirim', notes: 'Antar undangan fisik' }
+                ],
+                expenses: [
+                    { id: 'e1', name: 'Sewa Gedung Pertemuan', category: 'Venue/Gedung', estimated: 25000000, actual: 24000000, paid: 10000000, status: 'DP' },
+                    { id: 'e2', name: 'Katering Prasmanan (400 pax)', category: 'Katering', estimated: 40000000, actual: 42000000, paid: 15000000, status: 'DP' },
+                    { id: 'e3', name: 'Dekorasi Pelaminan & Lighting', category: 'Dekorasi', estimated: 18000000, actual: 18000000, paid: 5000000, status: 'DP' },
+                    { id: 'e4', name: 'Busana Pengantin & MUA', category: 'Busana & MUA', estimated: 15000000, actual: 14500000, paid: 14500000, status: 'Lunas' },
+                    { id: 'e5', name: 'Foto & Video Cinematic', category: 'Dokumentasi', estimated: 12000000, actual: 12000000, paid: 4000000, status: 'DP' },
+                    { id: 'e6', name: 'Undangan Digital & Souvenir', category: 'Undangan & Souvenir', estimated: 6000000, actual: 5500000, paid: 5500000, status: 'Lunas' },
+                    { id: 'e7', name: 'MC & Acoustic Band', category: 'Hiburan/MC', estimated: 7000000, actual: 7000000, paid: 0, status: 'Belum Bayar' },
+                    { id: 'e8', name: 'Administrasi KUA / Penghulu', category: 'KUA/Penghulu', estimated: 1500000, actual: 1500000, paid: 1500000, status: 'Lunas' }
+                ],
+                incomes: [
+                    { id: 'i1', source: 'Tabungan Mempelai', amount: 75000000, date: '2026-08-15', notes: 'Tabungan bersama sejak 2024' },
+                    { id: 'i2', source: 'Bantuan Orang Tua', amount: 40000000, date: '2026-10-01', notes: 'Dukungan kedua keluarga' },
+                    { id: 'i3', source: 'Bonus/THR', amount: 20000000, date: '2026-11-20', notes: 'Bonus akhir tahun' }
+                ],
+                checklist: [
+                    { id: 't1', phase: 'H-6 Bulan', title: 'Tentukan tanggal, konsep pernikahan, dan anggaran utama', done: true },
+                    { id: 't2', phase: 'H-6 Bulan', title: 'Booking gedung/venue dan katering utama', done: true },
+                    { id: 't3', phase: 'H-6 Bulan', title: 'Pilih vendor dokumentasi (foto & video) dan dekorasi', done: true },
+                    { id: 't4', phase: 'H-3 Bulan', title: 'Urus berkas administrasi KUA / Catatan Sipil', done: false },
+                    { id: 't5', phase: 'H-3 Bulan', title: 'Fitting busana pengantin & keluarga', done: false },
+                    { id: 't6', phase: 'H-3 Bulan', title: 'Finalisasi daftar tamu & pesan souvenir', done: false },
+                    { id: 't7', phase: 'H-1 Bulan', title: 'Sebar undangan digital & fisik', done: false },
+                    { id: 't8', phase: 'H-1 Bulan', title: 'Technical Meeting (TM) dengan seluruh vendor & WO', done: false },
+                    { id: 't9', phase: 'H-1 Minggu', title: 'Pelunasan seluruh sisa tagihan vendor', done: false },
+                    { id: 't10', phase: 'Hari-H', title: 'Koordinasi akhir & nikmati hari bahagia!', done: false }
+                ]
+            };
+        };
+
+        let appData = loadData();
+        let donutChart = null;
+        let barChart = null;
+        let countdownInterval = null;
+
+        // ---- Storage Helpers ----
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {
+                console.error('Gagal memuat data:', e);
+            }
+            const def = getDefaultData();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+            return def;
+        }
+
+        function saveData(msg) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            renderAll();
+            if (msg) showToast(msg);
+
+            // Kirim perubahan ke Firebase Firestore (kecuali sedang menerima update dari server)
+            if (weddingDocRef && !isUpdatingFromRemote) {
+                setSyncStatus('saving', 'Menyimpan...');
+                weddingDocRef.set({
+                    data: appData,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                })
+                .then(() => {
+                    setSyncStatus('online', 'Terhubung (Real-time)');
+                })
+                .catch((err) => {
+                    console.error('Gagal simpan ke Firestore:', err);
+                    setSyncStatus('error', 'Mode Offline / Cek Rules Firestore');
+                });
+            }
+        }
+
+        function initFirebaseListener() {
+            if (!weddingDocRef) {
+                setSyncStatus('error', 'Mode Offline / Cek Rules Firestore');
+                return;
+            }
+
+            weddingDocRef.onSnapshot((doc) => {
+                if (doc.exists && doc.data() && doc.data().data) {
+                    const remoteData = doc.data().data;
+                    isUpdatingFromRemote = true;
+                    appData = remoteData;
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+                    renderAll();
+                    isUpdatingFromRemote = false;
+                    setSyncStatus('online', 'Terhubung (Real-time)');
+                } else {
+                    // Dokumen belum ada di Firestore -> inisialisasi dengan data awal
+                    setSyncStatus('saving', 'Inisialisasi Cloud...');
+                    weddingDocRef.set({
+                        data: appData,
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    })
+                    .then(() => setSyncStatus('online', 'Terhubung (Real-time)'))
+                    .catch((err) => {
+                        console.error('Gagal inisialisasi Firestore:', err);
+                        setSyncStatus('error', 'Mode Offline / Cek Rules Firestore');
+                    });
+                }
+            }, (err) => {
+                console.error('Error koneksi Firestore:', err);
+                setSyncStatus('error', 'Mode Offline / Cek Rules Firestore');
+            });
+        }
+
+        // ---- Toast & Confirm Modal ----
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2600);
+        }
+
+        let confirmCallback = null;
+        function showConfirm(title, desc, onOk) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-desc').textContent = desc;
+            confirmCallback = onOk;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        document.getElementById('confirm-cancel').addEventListener('click', () => {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            confirmCallback = null;
+        });
+
+        document.getElementById('confirm-ok').addEventListener('click', () => {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            if (typeof confirmCallback === 'function') confirmCallback();
+            confirmCallback = null;
+        });
+
+        function confirmResetData() {
+            showConfirm(
+                'Reset Data Contoh?',
+                'Seluruh perubahan Anda akan diganti kembali dengan data contoh awal. Tindakan ini tidak dapat dibatalkan.',
+                () => {
+                    appData = getDefaultData();
+                    saveData('Data contoh berhasil dipulihkan');
+                }
+            );
+        }
+
+        // ---- Tab Navigation ----
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.getAttribute('data-tab');
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+                document.getElementById('tab-' + target).classList.remove('hidden');
+                if (target === 'dashboard') updateCharts();
+            });
+        });
+
+        // ---- Settings Modal ----
+        function openSettingsModal() {
+            document.getElementById('setting-couple').value = appData.settings.coupleName;
+            document.getElementById('setting-date').value = appData.settings.weddingDate;
+            document.getElementById('setting-budget').value = formatRupiah(appData.settings.targetBudget || 150000000);
+            document.getElementById('settings-modal').classList.remove('hidden');
+        }
+        function closeSettingsModal() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+        document.getElementById('settings-form').addEventListener('submit', e => {
+            e.preventDefault();
+            appData.settings.coupleName = document.getElementById('setting-couple').value.trim() || 'Pasangan';
+            appData.settings.weddingDate = document.getElementById('setting-date').value;
+            appData.settings.targetBudget = parseRupiah(document.getElementById('setting-budget').value) || 0;
+            closeSettingsModal();
+            saveData('Pengaturan acara diperbarui');
+        });
+
+        // ---- Countdown ----
+        function updateCountdown() {
+            const target = new Date(appData.settings.weddingDate + 'T08:00:00').getTime();
+            const now = Date.now();
+            const diff = Math.max(0, target - now);
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const mins = Math.floor((diff / (1000 * 60)) % 60);
+            const secs = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('cd-days').textContent = days;
+            document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('cd-minutes').textContent = String(mins).padStart(2, '0');
+            document.getElementById('cd-seconds').textContent = String(secs).padStart(2, '0');
+        }
+
+        function formatDateIndo(dateStr) {
+            if (!dateStr) return '-';
+            const d = new Date(dateStr + 'T00:00:00');
+            return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        }
+
+        // ---- Dashboard & Charts ----
+        function renderDashboard() {
+            document.getElementById('header-subtitle').textContent = `${appData.settings.coupleName} • Menuju Hari Bahagia`;
+            document.getElementById('dash-couple-names').textContent = appData.settings.coupleName;
+            document.getElementById('dash-wedding-date-text').textContent = formatDateIndo(appData.settings.weddingDate);
+
+            const totalIncome = appData.incomes.reduce((s, i) => s + Number(i.amount), 0);
+            const totalEst = appData.expenses.reduce((s, e) => s + Number(e.estimated), 0);
+            const totalActual = appData.expenses.reduce((s, e) => s + Number(e.actual), 0);
+            const balance = totalIncome - totalActual;
+
+            const totalInv = appData.guests.length;
+            const totalPax = appData.guests.reduce((s, g) => s + Number(g.pax), 0);
+            const confirmedInv = appData.guests.filter(g => g.rsvp === 'Hadir').length;
+
+            document.getElementById('kpi-income').textContent = formatRupiah(totalIncome);
+            document.getElementById('kpi-income-count').textContent = `Dari ${appData.incomes.length} sumber dana`;
+
+            document.getElementById('kpi-expense-actual').textContent = formatRupiah(totalActual);
+            document.getElementById('kpi-expense-est').textContent = formatRupiah(totalEst);
+
+            const balEl = document.getElementById('kpi-balance');
+            const balStatusEl = document.getElementById('kpi-balance-status');
+            balEl.textContent = formatRupiah(balance);
+            if (balance >= 0) {
+                balEl.className = 'font-serif text-2xl font-bold text-sage-700';
+                balStatusEl.textContent = 'Status: Surplus / Aman';
+                balStatusEl.className = 'text-xs font-semibold text-sage-600 mt-2';
+            } else {
+                balEl.className = 'font-serif text-2xl font-bold text-terra-600';
+                balStatusEl.textContent = 'Status: Defisit (Kurang Dana)';
+                balStatusEl.className = 'text-xs font-semibold text-terra-600 mt-2';
+            }
+
+            document.getElementById('kpi-guests-pax').textContent = `${totalPax} Pax`;
+            document.getElementById('kpi-guests-count').textContent = totalInv;
+            document.getElementById('kpi-guests-rsvp').textContent = `${confirmedInv} hadir`;
+
+            updateCountdown();
+            updateCharts();
+        }
+
+        function updateCharts() {
+            // Donut Chart: Expenses by Category
+            const catTotals = {};
+            appData.expenses.forEach(e => {
+                catTotals[e.category] = (catTotals[e.category] || 0) + Number(e.actual);
+            });
+            const donutLabels = Object.keys(catTotals);
+            const donutValues = Object.values(catTotals);
+            const palette = ['#496552', '#C59B4E', '#C86D51', '#7A9B83', '#D4B26F', '#8E9E93', '#B0573C', '#3B5242', '#A89F91'];
+
+            const ctxDonut = document.getElementById('chart-expense-donut').getContext('2d');
+            if (donutChart) donutChart.destroy();
+            donutChart = new Chart(ctxDonut, {
+                type: 'doughnut',
+                data: {
+                    labels: donutLabels.length ? donutLabels : ['Belum ada data'],
+                    datasets: [{
+                        data: donutValues.length ? donutValues : [1],
+                        backgroundColor: donutValues.length ? palette : ['#E5DCCB'],
+                        borderWidth: 2,
+                        borderColor: '#FDFCF9'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { boxWidth: 12, font: { family: 'Plus Jakarta Sans', size: 11 } }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => ` ${ctx.label}: ${formatRupiah(ctx.raw)}`
+                            }
+                        }
+                    },
+                    cutout: '62%'
+                }
+            });
+
+            // Bar Chart: Income vs Estimated vs Actual vs Paid
+            const totalIncome = appData.incomes.reduce((s, i) => s + Number(i.amount), 0);
+            const totalEst = appData.expenses.reduce((s, e) => s + Number(e.estimated), 0);
+            const totalActual = appData.expenses.reduce((s, e) => s + Number(e.actual), 0);
+            const totalPaid = appData.expenses.reduce((s, e) => s + Number(e.paid), 0);
+
+            const ctxBar = document.getElementById('chart-budget-bar').getContext('2d');
+            if (barChart) barChart.destroy();
+            barChart = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: ['Pemasukan/Dana', 'Estimasi Anggaran', 'Realisasi Aktual', 'Sudah Dibayar'],
+                    datasets: [{
+                        label: 'Nominal (Rp)',
+                        data: [totalIncome, totalEst, totalActual, totalPaid],
+                        backgroundColor: ['#496552', '#D4B26F', '#C86D51', '#7A9B83'],
+                        borderRadius: 10,
+                        barPercentage: 0.55
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => ' ' + formatRupiah(ctx.raw)
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                font: { family: 'Plus Jakarta Sans', size: 11 },
+                                callback: v => 'Rp ' + (v / 1000000).toFixed(0) + ' jt'
+                            },
+                            grid: { color: '#F2ECE1' }
+                        },
+                        x: {
+                            ticks: { font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ---- Guest List CRUD ----
+        function renderGuests() {
+            const search = (document.getElementById('guest-search').value || '').toLowerCase();
+            const fCat = document.getElementById('guest-filter-category').value;
+            const fSide = document.getElementById('guest-filter-side').value;
+            const fRsvp = document.getElementById('guest-filter-rsvp').value;
+
+            // Update summary strip
+            const totalInv = appData.guests.length;
+            const totalPax = appData.guests.reduce((s, g) => s + Number(g.pax), 0);
+            const confirmedPax = appData.guests.filter(g => g.rsvp === 'Hadir').reduce((s, g) => s + Number(g.pax), 0);
+            const sentCount = appData.guests.filter(g => g.invitation === 'Terkirim').length;
+
+            document.getElementById('guest-sum-invitations').textContent = totalInv;
+            document.getElementById('guest-sum-pax').textContent = `${totalPax} Pax`;
+            document.getElementById('guest-sum-confirmed').textContent = `${confirmedPax} Pax`;
+            document.getElementById('guest-sum-sent').textContent = `${sentCount} / ${totalInv}`;
+
+            const filtered = appData.guests.filter(g => {
+                const matchSearch = g.name.toLowerCase().includes(search) || (g.notes || '').toLowerCase().includes(search);
+                const matchCat = fCat === 'Semua' || g.category === fCat;
+                const matchSide = fSide === 'Semua' || g.side === fSide;
+                const matchRsvp = fRsvp === 'Semua' || g.rsvp === fRsvp;
+                return matchSearch && matchCat && matchSide && matchRsvp;
+            });
+
+            const tbody = document.getElementById('guest-table-body');
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-sage-500 text-sm">Tidak ada tamu yang sesuai filter.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(g => {
+                const rsvpBadge = g.rsvp === 'Hadir'
+                    ? 'bg-sage-100 text-sage-700'
+                    : g.rsvp === 'Tidak Hadir'
+                        ? 'bg-terra-100 text-terra-600'
+                        : 'bg-gold-400/20 text-gold-600';
+                const invBadge = g.invitation === 'Terkirim'
+                    ? 'bg-sage-50 text-sage-700 border border-sage-200'
+                    : 'bg-ivory-200 text-sage-600';
+
+                return `
+                    <tr class="hover:bg-ivory-100/70 transition">
+                        <td class="px-4 py-3 font-semibold text-sage-800">${escapeHtml(g.name)}</td>
+                        <td class="px-4 py-3 text-xs text-sage-700">${escapeHtml(g.category)}</td>
+                        <td class="px-4 py-3 text-xs text-sage-700">${escapeHtml(g.side)}</td>
+                        <td class="px-4 py-3 text-center font-bold text-sage-800">${g.pax}</td>
+                        <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${rsvpBadge}">${g.rsvp}</span></td>
+                        <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full text-[11px] font-medium ${invBadge}">${g.invitation}</span></td>
+                        <td class="px-4 py-3 text-xs text-sage-600 max-w-[180px] truncate" title="${escapeHtml(g.notes || '')}">${escapeHtml(g.notes || '-')}</td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap">
+                            <button onclick="editGuest('${g.id}')" class="p-1.5 text-sage-600 hover:text-sage-800" title="Edit"><i class="fa-regular fa-pen-to-square"></i></button>
+                            <button onclick="deleteGuest('${g.id}')" class="p-1.5 text-terra-500 hover:text-terra-600" title="Hapus"><i class="fa-regular fa-trash-can"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        document.getElementById('guest-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const id = document.getElementById('guest-id').value;
+            const payload = {
+                id: id || 'g' + Date.now(),
+                name: document.getElementById('guest-name').value.trim(),
+                category: document.getElementById('guest-category').value,
+                side: document.getElementById('guest-side').value,
+                pax: parseInt(document.getElementById('guest-pax').value, 10) || 1,
+                rsvp: document.getElementById('guest-rsvp').value,
+                invitation: document.getElementById('guest-invitation').value,
+                notes: document.getElementById('guest-notes').value.trim()
+            };
+
+            if (id) {
+                const idx = appData.guests.findIndex(g => g.id === id);
+                if (idx !== -1) appData.guests[idx] = payload;
+                saveData('Data tamu berhasil diperbarui');
+            } else {
+                appData.guests.unshift(payload);
+                saveData('Tamu berhasil ditambahkan');
+            }
+            resetGuestForm();
+        });
+
+        function editGuest(id) {
+            const g = appData.guests.find(x => x.id === id);
+            if (!g) return;
+            document.getElementById('guest-id').value = g.id;
+            document.getElementById('guest-name').value = g.name;
+            document.getElementById('guest-category').value = g.category;
+            document.getElementById('guest-side').value = g.side;
+            document.getElementById('guest-pax').value = g.pax;
+            document.getElementById('guest-rsvp').value = g.rsvp;
+            document.getElementById('guest-invitation').value = g.invitation;
+            document.getElementById('guest-notes').value = g.notes || '';
+            document.getElementById('guest-form-title').innerHTML = `<i class="fa-solid fa-user-pen text-gold-600"></i><span>Edit Data Tamu</span>`;
+            document.getElementById('guest-cancel-btn').classList.remove('hidden');
+            document.getElementById('guest-submit-btn').querySelector('span').textContent = 'Update Tamu';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetGuestForm() {
+            document.getElementById('guest-form').reset();
+            document.getElementById('guest-id').value = '';
+            document.getElementById('guest-pax').value = 2;
+            document.getElementById('guest-form-title').innerHTML = `<i class="fa-solid fa-user-plus text-sage-600"></i><span>Tambah Tamu Undangan</span>`;
+            document.getElementById('guest-cancel-btn').classList.add('hidden');
+            document.getElementById('guest-submit-btn').querySelector('span').textContent = 'Simpan Tamu';
+        }
+
+        function deleteGuest(id) {
+            showConfirm('Hapus Tamu?', 'Tamu ini akan dihapus dari daftar undangan.', () => {
+                appData.guests = appData.guests.filter(g => g.id !== id);
+                saveData('Tamu berhasil dihapus');
+            });
+        }
+
+        // ---- Expenses CRUD ----
+        function renderExpenses() {
+            const totalEst = appData.expenses.reduce((s, e) => s + Number(e.estimated), 0);
+            const totalActual = appData.expenses.reduce((s, e) => s + Number(e.actual), 0);
+            const totalPaid = appData.expenses.reduce((s, e) => s + Number(e.paid), 0);
+            const totalRem = Math.max(0, totalActual - totalPaid);
+
+            document.getElementById('exp-sum-est').textContent = formatRupiah(totalEst);
+            document.getElementById('exp-sum-actual').textContent = formatRupiah(totalActual);
+            document.getElementById('exp-sum-paid').textContent = formatRupiah(totalPaid);
+            document.getElementById('exp-sum-remaining').textContent = formatRupiah(totalRem);
+
+            const tbody = document.getElementById('expense-table-body');
+            if (!appData.expenses.length) {
+                tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-sage-500 text-sm">Belum ada item pengeluaran.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = appData.expenses.map(e => {
+                const rem = Math.max(0, Number(e.actual) - Number(e.paid));
+                const badge = e.status === 'Lunas'
+                    ? 'bg-sage-100 text-sage-700'
+                    : e.status === 'DP'
+                        ? 'bg-gold-400/20 text-gold-600'
+                        : 'bg-terra-100 text-terra-600';
+
+                return `
+                    <tr class="hover:bg-ivory-100/70 transition">
+                        <td class="px-4 py-3 font-semibold text-sage-800">${escapeHtml(e.name)}</td>
+                        <td class="px-4 py-3 text-xs text-sage-700">${escapeHtml(e.category)}</td>
+                        <td class="px-4 py-3 text-right text-sage-700">${formatRupiah(e.estimated)}</td>
+                        <td class="px-4 py-3 text-right font-semibold text-sage-800">${formatRupiah(e.actual)}</td>
+                        <td class="px-4 py-3 text-right text-sage-600">${formatRupiah(e.paid)}</td>
+                        <td class="px-4 py-3 text-right font-semibold ${rem > 0 ? 'text-terra-600' : 'text-sage-600'}">${formatRupiah(rem)}</td>
+                        <td class="px-4 py-3 text-center"><span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${badge}">${e.status}</span></td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap">
+                            <button onclick="editExpense('${e.id}')" class="p-1.5 text-sage-600 hover:text-sage-800" title="Edit"><i class="fa-regular fa-pen-to-square"></i></button>
+                            <button onclick="deleteExpense('${e.id}')" class="p-1.5 text-terra-500 hover:text-terra-600" title="Hapus"><i class="fa-regular fa-trash-can"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        document.getElementById('expense-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const id = document.getElementById('expense-id').value;
+            const est = parseRupiah(document.getElementById('expense-est').value);
+            const actual = parseRupiah(document.getElementById('expense-actual').value);
+            let paid = parseRupiah(document.getElementById('expense-paid').value);
+            let status = document.getElementById('expense-status').value;
+
+            if (status === 'Lunas' && paid < actual) paid = actual;
+            if (status === 'Belum Bayar' && paid > 0) paid = 0;
+
+            const payload = {
+                id: id || 'e' + Date.now(),
+                name: document.getElementById('expense-name').value.trim(),
+                category: document.getElementById('expense-category').value,
+                estimated: est,
+                actual: actual,
+                paid: paid,
+                status: status
+            };
+
+            if (id) {
+                const idx = appData.expenses.findIndex(x => x.id === id);
+                if (idx !== -1) appData.expenses[idx] = payload;
+                saveData('Pengeluaran berhasil diperbarui');
+            } else {
+                appData.expenses.unshift(payload);
+                saveData('Pengeluaran berhasil ditambahkan');
+            }
+            resetExpenseForm();
+        });
+
+        function editExpense(id) {
+            const e = appData.expenses.find(x => x.id === id);
+            if (!e) return;
+            document.getElementById('expense-id').value = e.id;
+            document.getElementById('expense-name').value = e.name;
+            document.getElementById('expense-category').value = e.category;
+            document.getElementById('expense-status').value = e.status;
+            document.getElementById('expense-est').value = formatRupiah(e.estimated);
+            document.getElementById('expense-actual').value = formatRupiah(e.actual);
+            document.getElementById('expense-paid').value = e.paid > 0 ? formatRupiah(e.paid) : '';
+            document.getElementById('expense-form-title').innerHTML = `<i class="fa-solid fa-pen-to-square text-gold-600"></i><span>Edit Item Pengeluaran</span>`;
+            document.getElementById('expense-cancel-btn').classList.remove('hidden');
+            document.getElementById('expense-submit-btn').querySelector('span').textContent = 'Update Item';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetExpenseForm() {
+            document.getElementById('expense-form').reset();
+            document.getElementById('expense-id').value = '';
+            document.getElementById('expense-form-title').innerHTML = `<i class="fa-solid fa-file-invoice-dollar text-terra-500"></i><span>Tambah Item Pengeluaran</span>`;
+            document.getElementById('expense-cancel-btn').classList.add('hidden');
+            document.getElementById('expense-submit-btn').querySelector('span').textContent = 'Simpan Pengeluaran';
+        }
+
+        function deleteExpense(id) {
+            showConfirm('Hapus Pengeluaran?', 'Item anggaran ini akan dihapus secara permanen.', () => {
+                appData.expenses = appData.expenses.filter(x => x.id !== id);
+                saveData('Pengeluaran berhasil dihapus');
+            });
+        }
+
+        // ---- Income CRUD & Angpao Calculator ----
+        function renderIncomes() {
+            const total = appData.incomes.reduce((s, i) => s + Number(i.amount), 0);
+            document.getElementById('income-table-total').textContent = `Total: ${formatRupiah(total)}`;
+
+            const tbody = document.getElementById('income-table-body');
+            if (!appData.incomes.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-sage-500 text-sm">Belum ada sumber pemasukan.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = appData.incomes.map(i => `
+                <tr class="hover:bg-ivory-100/70 transition">
+                    <td class="px-4 py-3 font-semibold text-sage-800">${escapeHtml(i.source)}</td>
+                    <td class="px-4 py-3 text-xs text-sage-600">${i.date || '-'}</td>
+                    <td class="px-4 py-3 text-xs text-sage-600">${escapeHtml(i.notes || '-')}</td>
+                    <td class="px-4 py-3 text-right font-bold text-sage-700">${formatRupiah(i.amount)}</td>
+                    <td class="px-4 py-3 text-right whitespace-nowrap">
+                        <button onclick="editIncome('${i.id}')" class="p-1.5 text-sage-600 hover:text-sage-800" title="Edit"><i class="fa-regular fa-pen-to-square"></i></button>
+                        <button onclick="deleteIncome('${i.id}')" class="p-1.5 text-terra-500 hover:text-terra-600" title="Hapus"><i class="fa-regular fa-trash-can"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+
+            calcAngpao();
+        }
+
+        document.getElementById('income-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const id = document.getElementById('income-id').value;
+            const payload = {
+                id: id || 'i' + Date.now(),
+                source: document.getElementById('income-source').value,
+                amount: parseRupiah(document.getElementById('income-amount').value),
+                date: document.getElementById('income-date').value,
+                notes: document.getElementById('income-notes').value.trim()
+            };
+
+            if (id) {
+                const idx = appData.incomes.findIndex(x => x.id === id);
+                if (idx !== -1) appData.incomes[idx] = payload;
+                saveData('Sumber dana berhasil diperbarui');
+            } else {
+                appData.incomes.unshift(payload);
+                saveData('Sumber dana berhasil ditambahkan');
+            }
+            resetIncomeForm();
+        });
+
+        function editIncome(id) {
+            const i = appData.incomes.find(x => x.id === id);
+            if (!i) return;
+            document.getElementById('income-id').value = i.id;
+            document.getElementById('income-source').value = i.source;
+            document.getElementById('income-amount').value = formatRupiah(i.amount);
+            document.getElementById('income-date').value = i.date;
+            document.getElementById('income-notes').value = i.notes || '';
+            document.getElementById('income-form-title').innerHTML = `<i class="fa-solid fa-pen-to-square text-gold-600"></i><span>Edit Sumber Dana</span>`;
+            document.getElementById('income-cancel-btn').classList.remove('hidden');
+            document.getElementById('income-submit-btn').querySelector('span').textContent = 'Update Dana';
+        }
+
+        function resetIncomeForm() {
+            document.getElementById('income-form').reset();
+            document.getElementById('income-id').value = '';
+            document.getElementById('income-form-title').innerHTML = `<i class="fa-solid fa-circle-plus text-sage-600"></i><span>Tambah Sumber Pemasukan / Dana</span>`;
+            document.getElementById('income-cancel-btn').classList.add('hidden');
+            document.getElementById('income-submit-btn').querySelector('span').textContent = 'Simpan Dana';
+        }
+
+        function deleteIncome(id) {
+            showConfirm('Hapus Sumber Dana?', 'Data pemasukan ini akan dihapus.', () => {
+                appData.incomes = appData.incomes.filter(x => x.id !== id);
+                saveData('Sumber dana berhasil dihapus');
+            });
+        }
+
+        function syncAngpaoGuests() {
+            const confirmedCount = appData.guests.filter(g => g.rsvp === 'Hadir').length;
+            document.getElementById('angpao-guests').value = confirmedCount;
+            calcAngpao();
+            showToast(`Disinkronkan: ${confirmedCount} undangan konfirmasi hadir`);
+        }
+
+        function calcAngpao() {
+            const guests = parseInt(document.getElementById('angpao-guests').value, 10) || 0;
+            const avg = parseRupiah(document.getElementById('angpao-avg').value);
+            document.getElementById('angpao-total').textContent = formatRupiah(guests * avg);
+        }
+
+        // ---- Checklist CRUD ----
+        function renderChecklist() {
+            const total = appData.checklist.length;
+            const done = appData.checklist.filter(t => t.done).length;
+            const pct = total ? Math.round((done / total) * 100) : 0;
+
+            document.getElementById('checklist-summary').textContent = `${done} dari ${total} tugas selesai`;
+            document.getElementById('checklist-percent').textContent = `${pct}%`;
+            document.getElementById('checklist-progress-bar').style.width = `${pct}%`;
+
+            const phases = ['H-6 Bulan', 'H-3 Bulan', 'H-1 Bulan', 'H-1 Minggu', 'Hari-H'];
+            const container = document.getElementById('checklist-container');
+
+            container.innerHTML = phases.map(phase => {
+                const tasks = appData.checklist.filter(t => t.phase === phase);
+                if (!tasks.length) return '';
+                const doneInPhase = tasks.filter(t => t.done).length;
+                return `
+                    <div class="bg-ivory-50 rounded-2xl border border-ivory-200 card-shadow overflow-hidden">
+                        <div class="px-5 py-3 bg-ivory-100 border-b border-ivory-200 flex items-center justify-between">
+                            <span class="font-serif font-bold text-sage-800">${phase}</span>
+                            <span class="text-xs font-semibold text-sage-600 bg-sage-100 px-2.5 py-0.5 rounded-full">${doneInPhase}/${tasks.length} selesai</span>
+                        </div>
+                        <div class="divide-y divide-ivory-200">
+                            ${tasks.map(t => `
+                                <div class="flex items-center justify-between gap-3 px-5 py-3 hover:bg-ivory-100/50 transition">
+                                    <label class="flex items-center gap-3 flex-1 cursor-pointer select-none">
+                                        <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')" class="w-4.5 h-4.5 rounded accent-sage-600 cursor-pointer">
+                                        <span class="text-sm ${t.done ? 'line-through text-sage-400' : 'text-sage-800 font-medium'}">${escapeHtml(t.title)}</span>
+                                    </label>
+                                    <button onclick="deleteTask('${t.id}')" class="text-terra-500/70 hover:text-terra-600 p-1" title="Hapus tugas">
+                                        <i class="fa-regular fa-trash-can text-sm"></i>
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        document.getElementById('checklist-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const title = document.getElementById('task-title').value.trim();
+            if (!title) return;
+            appData.checklist.push({
+                id: 't' + Date.now(),
+                phase: document.getElementById('task-phase').value,
+                title: title,
+                done: false
+            });
+            document.getElementById('task-title').value = '';
+            saveData('Tugas baru ditambahkan');
+        });
+
+        function toggleTask(id) {
+            const t = appData.checklist.find(x => x.id === id);
+            if (t) {
+                t.done = !t.done;
+                saveData();
+            }
+        }
+
+        function deleteTask(id) {
+            appData.checklist = appData.checklist.filter(x => x.id !== id);
+            saveData('Tugas dihapus');
+        }
+
+        // ---- CSV Export ----
+        function exportAllCSV() {
+            const rows = [];
+            rows.push(['PERENCANA & KALKULATOR PERNIKAHAN', appData.settings.coupleName, appData.settings.weddingDate]);
+            rows.push([]);
+            rows.push(['=== PEMASUKAN / DANA ===']);
+            rows.push(['Sumber', 'Tanggal', 'Catatan', 'Jumlah (Rp)']);
+            appData.incomes.forEach(i => rows.push([i.source, i.date, i.notes || '', i.amount]));
+            rows.push([]);
+            rows.push(['=== PENGELUARAN ===']);
+            rows.push(['Nama Item', 'Kategori', 'Estimasi (Rp)', 'Realisasi (Rp)', 'Dibayar (Rp)', 'Sisa Tagihan (Rp)', 'Status']);
+            appData.expenses.forEach(e => rows.push([e.name, e.category, e.estimated, e.actual, e.paid, Math.max(0, e.actual - e.paid), e.status]));
+            rows.push([]);
+            rows.push(['=== DAFTAR TAMU ===']);
+            rows.push(['Nama Tamu', 'Kategori', 'Pihak', 'Pax', 'RSVP', 'Undangan', 'Catatan']);
+            appData.guests.forEach(g => rows.push([g.name, g.category, g.side, g.pax, g.rsvp, g.invitation, g.notes || '']));
+
+            const csvContent = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Rekap_Pernikahan_${appData.settings.coupleName.replace(/[^a-zA-Z0-9]/g, '_')}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('File CSV berhasil diunduh');
+        }
+
+        // ---- Utility ----
+        function formatRupiah(num) {
+            const n = Math.round(Number(num) || 0);
+            const prefix = n < 0 ? '-Rp ' : 'Rp ';
+            return prefix + Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
+        function parseRupiah(str) {
+            if (typeof str === 'number') return str;
+            const cleaned = String(str || '').replace(/[^\d]/g, '');
+            return cleaned ? parseInt(cleaned, 10) : 0;
+        }
+
+        function setupRupiahInputs() {
+            document.querySelectorAll('.rupiah-input').forEach(input => {
+                input.addEventListener('input', function () {
+                    const num = parseRupiah(this.value);
+                    this.value = num > 0 ? formatRupiah(num) : '';
+                });
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function renderAll() {
+            renderDashboard();
+            renderGuests();
+            renderExpenses();
+            renderIncomes();
+            renderChecklist();
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            setupRupiahInputs();
+            document.getElementById('angpao-guests').value = appData.guests.filter(g => g.rsvp === 'Hadir').length;
+            renderAll();
+            initFirebaseListener();
+            countdownInterval = setInterval(updateCountdown, 1000);
+        });
+    </script>
+</body>
+</html>
